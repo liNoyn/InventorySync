@@ -204,4 +204,4 @@ xmake
 
 ## 许可证
 
-[MIT](LICENSE)
+All Rights Reserved。详情请参阅 [LICENSE](LICENSE)。

@@ -204,4 +204,4 @@ xmake
 
 ## ライセンス
 
-[MIT](LICENSE)
+All Rights Reserved。詳細は [LICENSE](LICENSE) を参照してください。

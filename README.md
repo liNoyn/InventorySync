@@ -204,4 +204,4 @@ On two local servers (BDS 1.26.60.6 + LeviLamina 26.60.0), with a test client an
 
 ## License
 
-[MIT](LICENSE)
+All Rights Reserved. See [LICENSE](LICENSE).

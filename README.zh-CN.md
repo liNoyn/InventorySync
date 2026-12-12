@@ -206,4 +206,4 @@ xmake
 
 ## 许可证
 
-All Rights Reserved。详情请参阅 [LICENSE](LICENSE)。
+源码采用 **LGPL-3.0-only** 许可证（[LICENSE](LICENSE)、[COPYING](COPYING)）。

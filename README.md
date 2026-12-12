@@ -206,4 +206,4 @@ On two local servers (BDS 1.26.60.6 + LeviLamina 26.60.0), with a test client an
 
 ## License
 
-All Rights Reserved. See [LICENSE](LICENSE).
+Source code is licensed under **LGPL-3.0-only** ([LICENSE](LICENSE), [COPYING](COPYING)).

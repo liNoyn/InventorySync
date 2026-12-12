@@ -206,4 +206,4 @@ xmake
 
 ## ライセンス
 
-All Rights Reserved。詳細は [LICENSE](LICENSE) を参照してください。
+ソースコードは **LGPL-3.0-only** ライセンスです（[LICENSE](LICENSE)、[COPYING](COPYING)）。

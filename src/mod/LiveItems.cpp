@@ -1,5 +1,9 @@
 #include "mod/LiveItems.h"
 
+#include <algorithm>
+
+#include "mc/deps/nbt/FloatTag.h"
+#include "mc/deps/nbt/IntTag.h"
 #include "mc/deps/nbt/ListTag.h"
 #include "mc/network/MinecraftPacketIds.h"
 #include "mc/network/MinecraftPackets.h"
@@ -11,7 +15,7 @@
 #include "mc/world/actor/player/Player.h"
 #include "mc/world/item/ItemStack.h"
 
-namespace invlink {
+namespace inventory_sync {
 
 namespace {
 using ArmorSlot = SharedTypes::Legacy::ArmorSlot;
@@ -78,4 +82,18 @@ void applyItems(Player& player, CompoundTag const& shared) {
     player.sendInventory(true);
 }
 
-} // namespace invlink
+void applyExperience(Player& player, CompoundTag const& shared) {
+    if (!shared.contains("PlayerLevel", Tag::Type::Int)) return;
+    int   level    = std::max(0, shared.at("PlayerLevel").get<IntTag>().data);
+    float progress = shared.contains("PlayerLevelProgress", Tag::Type::Float)
+                       ? shared.at("PlayerLevelProgress").get<FloatTag>().data
+                       : 0.0f;
+    player.resetPlayerLevel();
+    if (level > 0) player.addLevels(level);
+    if (progress > 0.0f && progress < 1.0f) {
+        int xp = static_cast<int>(progress * static_cast<float>(player.getXpNeededForNextLevel()) + 0.5f);
+        if (xp > 0) player.addExperience(xp);
+    }
+}
+
+} // namespace inventory_sync

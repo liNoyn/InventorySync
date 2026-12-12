@@ -1,16 +1,18 @@
 #include "mod/Store.h"
 
 #include <algorithm>
+#include <cctype>
+#include <chrono>
 #include <fstream>
-#include <regex>
 #include <sstream>
 #include <stdexcept>
+#include <thread>
 
 #include <nlohmann/json.hpp>
 
 namespace fs = std::filesystem;
 
-namespace invlink {
+namespace inventory_sync {
 
 namespace {
 std::string readFile(fs::path const& file) {
@@ -22,8 +24,19 @@ std::string readFile(fs::path const& file) {
 }
 
 bool safeUuid(std::string const& uuid) {
-    static std::regex const re("[0-9a-fA-F-]{8,64}");
-    return std::regex_match(uuid, re);
+    if (uuid.size() < 8 || uuid.size() > 64) return false;
+    for (char c : uuid) {
+        if (!(std::isxdigit(static_cast<unsigned char>(c)) || c == '-')) return false;
+    }
+    return true;
+}
+
+std::uint64_t numberOf(std::string const& s) {
+    try {
+        return std::stoull(s);
+    } catch (...) {
+        return 0;
+    }
 }
 
 constexpr char kB64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -33,7 +46,7 @@ Store::Store(fs::path dir, std::string server, int keepHistory)
 : mDir(std::move(dir)),
   mServer(std::move(server)),
   mKeepHistory(keepHistory) {
-    for (auto sub : {"players", "alive"}) fs::create_directories(mDir / sub);
+    for (auto sub : {"players", "alive", "claims"}) fs::create_directories(mDir / sub);
 }
 
 fs::path Store::recordFile(std::string const& uuid) const {
@@ -51,7 +64,16 @@ void Store::writeWhole(fs::path const& file, std::string const& content) const {
         out.flush();
         if (!out) throw std::runtime_error("write failed " + tmp.string());
     }
-    fs::rename(tmp, file); // replaces the old file in one step
+    // On Windows, renaming over a file another server is reading right at that instant can fail transiently.
+    std::error_code ec;
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        fs::rename(tmp, file, ec);
+        if (!ec) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    std::error_code rmEc;
+    fs::remove(tmp, rmEc);
+    throw fs::filesystem_error("cannot replace " + file.string(), tmp, file, ec);
 }
 
 std::optional<Record> Store::read(std::string const& uuid) const {
@@ -124,6 +146,27 @@ bool Store::alive(std::string const& server, std::int64_t nowMs, std::int64_t ti
     }
 }
 
+bool Store::claim(std::string const& uuid, std::uint64_t version) const {
+    if (!safeUuid(uuid)) throw std::invalid_argument("bad uuid");
+    fs::path dir = mDir / "claims" / uuid;
+    fs::create_directories(dir);
+    if (!fs::create_directory(dir / std::to_string(version))) return false; // another server already took this version
+    for (auto const& e : fs::directory_iterator(dir)) {
+        auto name = e.path().filename().string();
+        if (name != std::to_string(version) && numberOf(name) < version) {
+            std::error_code ec;
+            fs::remove_all(e.path(), ec);
+        }
+    }
+    return true;
+}
+
+void Store::unclaim(std::string const& uuid, std::uint64_t version) const {
+    if (!safeUuid(uuid)) return;
+    std::error_code ec;
+    fs::remove_all(mDir / "claims" / uuid / std::to_string(version), ec);
+}
+
 std::string Store::base64(std::string const& raw) {
     std::string out;
     out.reserve((raw.size() + 2) / 3 * 4);
@@ -173,4 +216,4 @@ std::string Store::unbase64(std::string const& text) {
     return out;
 }
 
-} // namespace invlink
+} // namespace inventory_sync

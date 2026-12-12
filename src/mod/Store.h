@@ -3,6 +3,7 @@
 //
 //   <dir>/players/<uuid>.json          the newest shared data of one player and who owns it now
 //   <dir>/players/<uuid>.history/      older versions (newest kept, oldest removed), for recovery by hand
+//   <dir>/claims/<uuid>/<version>      created atomically by the one server that takes that version
 //   <dir>/alive/<server>               last heartbeat of a server, milliseconds
 //   <dir>/backup/<server>/<uuid>.nbt   what this server had before it first took the shared data (kept, never overwritten)
 //
@@ -16,7 +17,7 @@
 #include <string>
 #include <vector>
 
-namespace invlink {
+namespace inventory_sync {
 
 struct Record {
     std::uint64_t version = 0;
@@ -47,6 +48,14 @@ public:
     /** True when that server wrote a heartbeat within timeoutMs. */
     bool alive(std::string const& server, std::int64_t nowMs, std::int64_t timeoutMs) const;
 
+    /**
+     * Claims that version of the player for this server: true for at most one caller across all servers (atomic mkdir).
+     * Older claims of the player are removed. Version 0 claims the creation of the very first record.
+     */
+    bool claim(std::string const& uuid, std::uint64_t version) const;
+    /** Releases a claim when loading failed before the record was taken. */
+    void unclaim(std::string const& uuid, std::uint64_t version) const;
+
     static std::string base64(std::string const& raw);
     static std::string unbase64(std::string const& text);
 
@@ -59,4 +68,4 @@ private:
     int                   mKeepHistory;
 };
 
-} // namespace invlink
+} // namespace inventory_sync

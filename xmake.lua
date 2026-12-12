@@ -16,9 +16,9 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
-target("InvLink")
+target("InventorySync")
     add_rules("@levibuildscript/linkrule")
-    add_rules("@levibuildscript/modpacker", {modVersion = "0.2.1"})
+    add_rules("@levibuildscript/modpacker", {modVersion = "0.2.2"})
     if is_plat("windows") then
         add_defines("NOMINMAX", "UNICODE", "_HAS_CXX23=1")
         set_exceptions("none") -- do not conflict with /EHa

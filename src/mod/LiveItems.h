@@ -6,9 +6,12 @@
 
 class Player;
 
-namespace invlink {
+namespace inventory_sync {
 
 /** Puts the shared tag's items in place (the same four places), replacing what was there. */
 void applyItems(Player& player, CompoundTag const& shared);
 
-} // namespace invlink
+/** Sets the experience (level and progress) from the shared tag, when it has them. */
+void applyExperience(Player& player, CompoundTag const& shared);
+
+} // namespace inventory_sync

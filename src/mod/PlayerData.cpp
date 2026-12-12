@@ -8,7 +8,7 @@
 #include "mc/deps/nbt/ListTag.h"
 #include "mc/deps/nbt/StringTag.h"
 
-namespace invlink {
+namespace inventory_sync {
 
 namespace {
 // Whole entries copied as they are (items keep every detail: enchantments, names, shulker contents, ...):
@@ -72,4 +72,4 @@ void mergeShared(CompoundTag& full, CompoundTag const& shared) {
     }
 }
 
-} // namespace invlink
+} // namespace inventory_sync

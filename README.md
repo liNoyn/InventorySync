@@ -2,11 +2,31 @@
   <a href="README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-# InventorySync
+# InventorySync for LeviLamina
+
+**Version 0.2.2** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 A [LeviLamina](https://github.com/LiteLDev/LeviLamina) mod that shares player data between several Bedrock Dedicated Servers, so a player keeps the same inventory on every linked server.
 
 No proxy plugin is needed. The servers only share a folder.
+
+## Table of Contents
+
+1. [Features](#features)
+2. [What is shared](#what-is-shared)
+3. [How it works](#how-it-works)
+4. [Safety: no duplication, and failing closed](#safety-no-duplication-and-failing-closed)
+5. [Requirements](#requirements)
+6. [Installation](#installation)
+7. [Configuration](#configuration)
+8. [Stopping and restarting](#stopping-and-restarting)
+9. [Troubleshooting](#troubleshooting)
+10. [Upgrading from 0.1.0](#upgrading-from-010)
+11. [Building](#building)
+12. [Tested](#tested)
+13. [Version history](#version-history)
+14. [Acknowledgments](#acknowledgments)
+15. [License](#license)
 
 ## Features
 
@@ -96,7 +116,7 @@ These are safety nets, not something a player ever sees.
 - The linked servers should run the same add-ons, so that every item exists on every server. An item that does not exist on the server a player joins cannot be given to them there.
 - The linked servers must use different `server` names in their configs (see below). Two servers with the same name would both claim to be the same owner.
 
-## Install
+## Installation
 
 Do this on every linked server. Only the `server` name differs between them; everything else, especially `store`, must be the same.
 
@@ -177,7 +197,7 @@ That is expected the first time a server takes the shared data. Their previous i
 
 Records saved by 0.1.0 still load. In 0.1.0, health, hunger and potion effects were part of the shared data; since 0.2.0 they stay per server, so any of those values in an old record are ignored when it is loaded. Nothing needs to be converted by hand.
 
-## Build
+## Building
 
 Needs [xmake](https://xmake.io) and clang-cl (LLVM) with the MSVC build tools. Build against the LeviLamina version your servers run — the project currently targets LeviLamina **26.60.0**.
 
@@ -187,7 +207,7 @@ xmake f -p windows -a x64 -m release -y --target_type=server
 xmake
 ```
 
-The mod is written to `bin/InventorySync/`. Copy that folder to `mods/` on each server, as in [Install](#install).
+The mod is written to `bin/InventorySync/`. Copy that folder to `mods/` on each server, as in [Installation](#installation).
 
 ## Tested
 
@@ -203,6 +223,10 @@ On two local servers (BDS 1.26.60.6 + LeviLamina 26.60.0), with a test client an
 - **0.2.2** — Renamed from InvLink to InventorySync. Fixed shared items being wiped when a first-time player leaves or the server saves/stops before joining completes; stopped resetting game mode and abilities on first join (`Player::load` replaced by direct item + experience application); added atomic version `claims/` and stale-owner guards so a frozen server cannot overwrite a newer record after recovery; separated the read-error disconnect message from the wait message.
 - **0.2.1** — Fixed a crash when the server stops with players online. Players are now saved and released when the `stop` command runs; other stops keep the last regular save.
 - **0.2.0** — Shares only inventory, armour, offhand, the selected hotbar slot, ender chest and experience. Health, hunger and potion effects now stay per server. Records saved by 0.1.0 still load, with their health, hunger and effects ignored.
+
+## Acknowledgments
+
+- [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: the mod loader and the game headers InventorySync is built on.
 
 ## License
 

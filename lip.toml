@@ -1,0 +1,21 @@
+format = 4
+id = "github.com/liNoyn/InventorySync"
+version = "0.2.3"
+
+[info]
+name = "InventorySync"
+description = "Sync player inventories, ender chests, and XP across LeviLamina servers through a shared folder."
+tags = ["utility"]
+
+[[variants.""]]
+side = "server"
+platform = "win-x64"
+preserve = ["mods/InventorySync/config.json"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.60.*"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://github.com/liNoyn/InventorySync/releases/download/v{{version}}/InventorySync-{{version}}.zip"]
+place = [{ src = "InventorySync/", dest = "mods/InventorySync/" }]

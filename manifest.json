@@ -3,5 +3,7 @@
     "entry": "${modFile}",
     "version": "${modVersion}",
     "type": "native",
-    "platform": "${modPlatform}"
+    "platform": "${modPlatform}",
+    "description": "Sync player inventories, ender chests, and XP across LeviLamina servers through a shared folder",
+    "author": "Noyn"
 }

@@ -4,7 +4,7 @@
 
 # InventorySync for LeviLamina
 
-**Version 0.2.2** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.2.3** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 一个 [LeviLamina](https://github.com/LiteLDev/LeviLamina) 模组，在多台 Bedrock Dedicated Server 之间共享玩家数据，让玩家在所有连接的服务器上拥有相同的物品。
 
@@ -111,14 +111,20 @@ InventorySync 的核心规则只有一条：仍由一台正在运行的服务器
 
 ## 要求
 
-- 安装了 LeviLamina **26.60.0** 的 Bedrock Dedicated Server（BDS 1.26.60.x）。请按服务器的版本构建。当前 InventorySync 版本为 **0.2.2**。
+- 安装了 LeviLamina **26.60.0** 的 Bedrock Dedicated Server（BDS 1.26.60.x）。请按服务器的版本构建。当前 InventorySync 版本为 **0.2.3**。
 - 所有连接的服务器都能访问共享文件夹——同一台机器，或支持重命名的网络文件夹。重命名是安全写入的基础，没有它就无法保证写入的原子性。
 - 连接的服务器应安装相同的附加包，确保每个物品在每台服务器上都存在。玩家要进入的服务器上不存在的物品，无法在那里交给玩家。
 - 连接的服务器在配置中的 `server` 名称不能重复（见下文）。两台同名服务器会同时声称自己是同一个持有者。
 
 ## 安装
 
-在每台连接的服务器上执行相同步骤。只有 `server` 名称不同；其他所有配置，尤其是 `store`，必须相同。
+使用 [lip](https://lip.levimc.org) 时，在每台连接服务器的目录中运行：
+
+```bash
+lip install github.com/liNoyn/InventorySync
+```
+
+手动安装时在每台连接的服务器上执行相同步骤。只有 `server` 名称不同；其他所有配置，尤其是 `store`，必须相同。
 
 1. 将构建好的 `InventorySync` 文件夹复制到每台连接服务器的 `mods/` 中。
 2. 启动一次服务器，会生成 `mods/InventorySync/config.json`，其中 `server` 为空。`server` 为空时，InventorySync 会加载但不做任何事——还不会共享任何内容。
@@ -220,6 +226,7 @@ xmake
 
 ## 版本历史
 
+- **0.2.3** — 新增用于 [lip](https://lip.levimc.org) 安装与 LeviMC Resources 自动发现的 `lip.toml`，以及 GitHub Actions 自动构建发布。
 - **0.2.2** — 将名称从 InvLink 更改为 InventorySync。修复了首次进入某台服务器的玩家在应用完成前离开或触发保存/停止时覆盖共享数据的问题；修复了首次进入时调用 `Player::load` 导致游戏模式与权限被重置的问题（改为直接应用物品与经验）；新增原子版本认领 `claims/` 与旧持有者保护，防止卡顿恢复后的服务器覆盖新记录；将读取错误的断开提示与等待提示区分开。
 - **0.2.1** — 修复了玩家在线时停止服务器会导致崩溃的问题。现在会在执行 `stop` 命令时保存并释放玩家；以其他方式停止时使用最后一次定期保存。
 - **0.2.0** — 只共享背包、盔甲、副手、当前选中的快捷栏位置、末影箱和经验。生命值、饥饿值和药水效果改为各服务器独立。0.1.0 保存的记录仍然可以读取，其中的生命值、饥饿值和效果会被忽略。
